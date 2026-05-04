@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>gastômetro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #09090f;
+  --surface: #111120;
+  --surface2: #16162a;
+  --border: #1e1e38;
+  --text: #e8e8f0;
+  --muted: #4a4a70;
+  --dim: #2a2a45;
+  --gold: #f0b429;
+  --gold2: #ffd166;
+  --green: #2dd4a0;
+  --red: #f26060;
+  --blue: #5b9cf6;
+  --purple: #a78bfa;
+  --font: 'Syne', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--dim);border-radius:4px}
+input,select,button{font-family:var(--font)}
+input:focus,select:focus{outline:none;border-color:var(--gold)!important}
+
+/* LAYOUT */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+.logo{font-size:22px;font-weight:800;letter-spacing:-1px}
+.logo span{color:var(--gold)}
+.header-right{display:flex;align-items:center;gap:12px}
+.online-pill{display:flex;align-items:center;gap:6px;padding:4px 12px;background:var(--green)11;border:1px solid var(--green)44;border-radius:20px;font-size:12px;color:var(--green);font-weight:700}
+.online-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;border:2px solid}
+
+/* NAV */
+.nav{display:flex;gap:0;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;padding:0 12px}
+.nav-btn{padding:13px 18px;font-size:13px;font-weight:700;font-family:var(--font);color:var(--muted);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;letter-spacing:.3px}
+.nav-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.nav-btn:hover:not(.active){color:var(--text)}
+
+/* BODY */
+.body{flex:1;padding:20px;max-width:700px;width:100%;margin:0 auto}
+
+/* SECTIONS */
+.section{display:none}
+.section.active{display:block}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden}
+.card-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:18px}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.metric{background:var(--surface);border-radius:16px;padding:18px;position:relative;overflow:hidden;border:1px solid var(--border)}
+.metric::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.metric-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;font-family:var(--mono)}
+.metric-value{font-size:22px;font-weight:800;letter-spacing:-1px;line-height:1}
+.metric-sub{font-size:10px;color:var(--muted);margin-top:4px;font-family:var(--mono)}
+
+/* BARS */
+.bar-wrap{background:var(--surface2);border-radius:4px;height:6px;width:100%;overflow:hidden;margin-top:6px}
+.bar{height:100%;border-radius:4px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+
+/* CAT ROW */
+.cat-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cat-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.cat-name{font-size:13px;font-weight:700;color:var(--text)}
+.cat-val{font-size:13px;font-weight:800;font-family:var(--mono);margin-left:auto;flex-shrink:0}
+
+/* TREND */
+.trend{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:10px}
+.trend-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.trend-bar{width:100%;border-radius:6px 6px 0 0;transition:height .7s cubic-bezier(.4,0,.2,1)}
+.trend-val{font-size:9px;font-family:var(--mono);color:var(--muted);text-align:center}
+.trend-label{font-size:10px;font-weight:700;text-align:center}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-full{margin-bottom:12px}
+.field-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:5px;display:block;text-transform:uppercase}
+.field{width:100%;padding:11px 14px;background:var(--bg);border:1px solid var(--border);border-radius:11px;color:var(--text);font-size:14px;font-family:var(--font);transition:border-color .2s}
+.field:focus{border-color:var(--gold)}
+select.field option{background:var(--surface)}
+
+/* TOGGLE */
+.toggle{display:flex;gap:8px}
+.toggle-btn{flex:1;padding:10px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .2s;font-family:var(--font)}
+.toggle-btn.active-desp{background:var(--red)22;border-color:var(--red)88;color:var(--red)}
+.toggle-btn.active-rec{background:var(--green)22;border-color:var(--green)88;color:var(--green)}
+
+/* BUTTONS */
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:13px;color:#09090f;font-size:14px;font-weight:800;cursor:pointer;margin-top:10px;font-family:var(--font);letter-spacing:.3px;transition:opacity .2s}
+.btn-primary:hover{opacity:.88}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-secondary{padding:10px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);transition:all .2s}
+.btn-secondary:hover{color:var(--text);border-color:var(--dim)}
+.btn-danger{padding:10px 18px;background:var(--red)11;border:1px solid var(--red)44;border-radius:10px;color:var(--red);font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font)}
+
+/* TABLE / LIST */
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-select{flex:1;min-width:110px}
+.entry-list{border-radius:16px;overflow:hidden;border:1px solid var(--border)}
+.entry-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border)55;background:var(--surface);transition:background .15s}
+.entry-row:last-child{border-bottom:none}
+.entry-row:nth-child(even){background:var(--surface2)}
+.entry-info{flex:1;min-width:0}
+.entry-desc{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry-meta{font-size:11px;color:var(--muted);margin-top:3px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.entry-amount{font-size:14px;font-weight:800;font-family:var(--mono);flex-shrink:0;text-align:right}
+.entry-author{font-size:10px;color:var(--muted);margin-top:2px}
+.del-btn{font-size:10px;color:var(--dim);background:none;border:none;cursor:pointer;font-family:var(--font);margin-top:2px;display:block}
+.del-btn:hover{color:var(--red)}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:40px}
+
+/* BUDGET */
+.bud-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.bud-label{font-size:13px;font-weight:700;flex:1}
+.bud-input{width:130px}
+
+/* STATUS */
+.status{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:14px;font-weight:700}
+.status.ok{background:var(--green)11;border:1px solid var(--green)44;color:var(--green)}
+.status.warn{background:var(--gold)11;border:1px solid var(--gold)44;color:var(--gold)}
+.status.err{background:var(--red)11;border:1px solid var(--red)44;color:var(--red)}
+.status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* SETTINGS */
+.url-hint{font-size:11px;color:var(--muted);line-height:1.7;margin-top:6px}
+.input-row{display:flex;gap:8px}
+.input-row .field{flex:1}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:13px;font-size:13px;font-weight:700;z-index:9999;opacity:0;pointer-events:none;transition:opacity .3s;box-shadow:0 8px 32px #0009;max-width:280px;font-family:var(--font)}
+#toast.show{opacity:1}
+#toast.ok{background:var(--green);color:#09090f}
+#toast.warn{background:var(--gold);color:#09090f}
+#toast.err{background:var(--red);color:#fff}
+
+/* SYNC */
+.sync-info{font-size:11px;color:var(--muted);margin-top:8px;font-family:var(--mono)}
+
+/* ONLINE USERS */
+.user-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;margin:4px}
+.user-chip-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+
+/* ANIMATIONS */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.section.active .card{animation:fadeUp .3s ease both}
+.section.active .metrics .metric:nth-child(1){animation-delay:.05s}
+.section.active .metrics .metric:nth-child(2){animation-delay:.1s}
+.section.active .metrics .metric:nth-child(3){animation-delay:.15s}
+.section.active .metrics .metric:nth-child(4){animation-delay:.2s}
+
+/* LOADING */
+.loader{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;gap:16px}
+.spinner{width:40px;height:40px;border:3px solid var(--gold)22;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div>
+      <div class="logo">gasto<span>$</span>meter</div>
+      <div style="font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:2px" id="sync-label">conectando...</div>
+    </div>
+    <div class="header-right">
+      <div class="online-pill" id="online-pill" style="display:none">
+        <div class="online-dot"></div>
+        <span id="online-count">0 online</span>
+      </div>
+      <div class="avatar" id="user-avatar" style="display:none"></div>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="goTab('dashboard')">Resumo</button>
+    <button class="nav-btn" onclick="goTab('add')">+ Adicionar</button>
+    <button class="nav-btn" onclick="goTab('list')">Lançamentos</button>
+    <button class="nav-btn" onclick="goTab('budget')">Orçamento</button>
+    <button class="nav-btn" onclick="goTab('config')">Configurar</button>
+  </nav>
+
+  <div class="body">
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="tab-dashboard">
+      <div class="metrics" id="metrics"></div>
+      <div class="card">
+        <div class="card-title">Gastos por categoria — <span id="month-label"></span></div>
+        <div id="cat-bars"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Evolução — últimos 6 meses</div>
+        <div class="trend" id="trend"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Últimos lançamentos</div>
+        <div id="recent-list"></div>
+      </div>
+    </div>
+
+    <!-- ADD -->
+    <div class="section" id="tab-add">
+      <div class="card">
+        <div class="card-title">Novo lançamento</div>
+        <div id="add-warn"></div>
+        <div class="form-row">
+          <div>
+            <label class="field-label">Valor (R$)</label>
+            <input class="field" type="number" id="inp-valor" placeholder="0,00" min="0" step="0.01"/>
+          </div>
+          <div>
+            <label class="field-label">Data</label>
+            <input class="field" type="date" id="inp-data"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="field-label">Categoria</label>
+            <select class="field" id="inp-cat">
+              <option>Alimentação</option>
+              <option>Transporte</option>
+              <option>Moradia</option>
+              <option>Saúde</option>
+              <option>Lazer</option>
+              <option>Outros</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Tipo</label>
+            <div class="toggle">
+              <button class="toggle-btn active-desp" id="btn-desp" onclick="setTipo('Despesa')">Despesa</button>
+              <button class="toggle-btn" id="btn-rec" onclick="setTipo('Receita')">Receita</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-full">
+          <label class="field-label">Descrição</label>
+          <input class="field" type="text" id="inp-desc" placeholder="Ex: Mercado, Uber, conta de luz..."/>
+        </div>
+        <div id="author-badge"></div>
+        <button class="btn-primary" id="btn-save" onclick="addEntry()">Salvar e compartilhar</button>
+        <div class="sync-info" id="save-info"></div>
+      </div>
+    </div>
+
+    <!-- LIST -->
+    <div class="section" id="tab-list">
+      <div class="filters">
+        <select class="field filter-select" id="f-mes" onchange="renderList()">
+          <option value="">Todos os meses</option>
+          <option value="01">Janeiro</option><option value="02">Fevereiro</option>
+          <option value="03">Março</option><option value="04">Abril</option>
+          <option value="05">Maio</option><option value="06">Junho</option>
+          <option value="07">Julho</option><option value="08">Agosto</option>
+          <option value="09">Setembro</option><option value="10">Outubro</option>
+          <option value="11">Novembro</option><option value="12">Dezembro</option>
+        </select>
+        <select class="field filter-select" id="f-cat" onchange="renderList()">
+          <option value="">Todas as categorias</option>
+          <option>Alimentação</option><option>Transporte</option><option>Moradia</option>
+          <option>Saúde</option><option>Lazer</option><option>Outros</option>
+        </select>
+        <select class="field filter-select" id="f-tipo" onchange="renderList()">
+          <option value="">Todos os tipos</option>
+          <option>Despesa</option><option>Receita</option>
+        </select>
+      </div>
+      <div id="entry-list"></div>
+    </div>
+
+    <!-- BUDGET -->
+    <div class="section" id="tab-budget">
+      <div class="card">
+        <div class="card-title">Orçamento mensal por categoria</div>
+        <div id="budget-form"></div>
+        <button class="btn-primary" onclick="saveBudgets()">Salvar orçamento para todos</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Uso do orçamento — mês atual</div>
+        <div id="budget-bars"></div>
+      </div>
+    </div>
+
+    <!-- CONFIG -->
+    <div class="section" id="tab-config">
+      <div class="card">
+        <div class="card-title">Seu perfil</div>
+        <label class="field-label">Seu nome (visível para todos)</label>
+        <div class="input-row" style="margin-bottom:12px">
+          <input class="field" type="text" id="inp-name" placeholder="Ex: Maria, João..."/>
+          <button class="btn-secondary" onclick="saveName()">Salvar</button>
+        </div>
+        <div id="online-users"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Google Sheets (Apps Script)</div>
+        <div id="sheets-status"></div>
+        <label class="field-label">URL do Web App</label>
+        <div class="input-row" style="margin-bottom:6px">
+          <input class="field" type="text" id="inp-url" placeholder="https://script.google.com/macros/s/.../exec"/>
+          <button class="btn-secondary" onclick="saveUrl()">Salvar</button>
+        </div>
+        <p class="url-hint">Cole a URL gerada em Apps Script → Implantar → Nova implantação → Aplicativo da Web → Qualquer pessoa. Esta URL fica salva para todos os usuários.</p>
+        <button class="btn-primary" id="btn-sync-all" onclick="syncAll()" style="max-width:200px;margin-top:14px">Sincronizar tudo ↗</button>
+        <div class="sync-info" id="sync-all-info"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Dados</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-secondary" onclick="loadFromSheets()">Importar da planilha</button>
+          <button class="btn-danger" onclick="clearAll()">Limpar tudo</button>
+        </div>
+        <div class="sync-info" id="import-info"></div>
+        <p class="url-hint" style="margin-top:10px" id="entry-count"></p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────
+const CATS = ['Alimentação','Transporte','Moradia','Saúde','Lazer','Outros'];
+const ICONS = ['🍽','🚗','🏠','💊','🎉','📦'];
+const COLORS = ['#f0b429','#5b9cf6','#a78bfa','#2dd4a0','#f26060','#6b7280'];
+const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+// ─── STATE ────────────────────────────────────────────────
+let entries  = [];
+let budgets  = {};
+let webUrl   = '';
+let userName = '';
+let tipoSel  = 'Despesa';
+let onlineIv = null;
+let pollIv   = null;
+
+// ─── STORAGE KEY ──────────────────────────────────────────
+// Os dados ficam no localStorage com prefixo gastometer:
+// Para compartilhamento real entre usuários, configure o Google Sheets abaixo.
+const LS = {
+  get: (k) => { try { return JSON.parse(localStorage.getItem('gm:'+k)); } catch { return null; } },
+  set: (k,v) => { localStorage.setItem('gm:'+k, JSON.stringify(v)); },
+};
+
+// ─── HELPERS ──────────────────────────────────────────────
+const fmt = v => Number(v).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+const today = () => new Date().toISOString().split('T')[0];
+const nowMonth = () => today().slice(0,7);
+const monthOf = d => (d||'').slice(0,7);
+
+function toast(msg, type='ok', dur=2800) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show '+type;
+  setTimeout(() => t.className = '', dur);
+}
+
+function setInfo(id, msg, color='var(--muted)') {
+  const el = document.getElementById(id);
+  if(el){ el.textContent = msg; el.style.color = color; }
+}
+
+function avatarEl(name, size=34) {
+  const colors = [COLORS[0],COLORS[1],COLORS[2],COLORS[3],COLORS[4]];
+  const color = colors[name ? name.charCodeAt(0) % colors.length : 0];
+  const initials = name ? name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() : '?';
+  return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${size*0.38}px;background:${color}22;border-color:${color};color:${color}">${initials}</div>`;
+}
+
+function badgeEl(cat) {
+  const ci = CATS.indexOf(cat), c = COLORS[ci]||'#888';
+  return `<span class="badge" style="background:${c}22;color:${c}">${ICONS[ci]||''} ${cat}</span>`;
+}
+
+// ─── TABS ─────────────────────────────────────────────────
+function goTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  const tabs = ['dashboard','add','list','budget','config'];
+  document.querySelectorAll('.nav-btn')[tabs.indexOf(name)].classList.add('active');
+  const renders = { dashboard: renderDashboard, list: renderList, budget: renderBudget, config: renderConfig };
+  renders[name]?.();
+}
+
+// ─── TIPO TOGGLE ──────────────────────────────────────────
+function setTipo(t) {
+  tipoSel = t;
+  document.getElementById('btn-desp').className = 'toggle-btn' + (t==='Despesa'?' active-desp':'');
+  document.getElementById('btn-rec').className  = 'toggle-btn' + (t==='Receita'?' active-rec':'');
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────
+function renderDashboard() {
+  const cur = entries.filter(e => monthOf(e.data) === nowMonth());
+  const desp = cur.filter(e=>e.tipo==='Despesa').reduce((s,e)=>s+Number(e.valor),0);
+  const rec  = cur.filter(e=>e.tipo==='Receita').reduce((s,e)=>s+Number(e.valor),0);
+  const sal  = rec - desp;
+
+  document.getElementById('month-label').textContent =
+    new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+
+  const metrics = [
+    { label:'Despesas', val:fmt(desp), color:'var(--red)' },
+    { label:'Receitas', val:fmt(rec),  color:'var(--green)' },
+    { label:'Saldo',    val:fmt(sal),  color: sal>=0?'var(--green)':'var(--red)' },
+    { label:'Lançamentos', val:cur.length, color:'var(--blue)' },
+  ];
+  document.getElementById('metrics').innerHTML = metrics.map(m=>`
+    <div class="metric" style="border-color:${m.color}33">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${m.color};border-radius:18px 18px 0 0"></div>
+      <div class="metric-label">${m.label}</div>
+      <div class="metric-value" style="color:${m.color}">${m.val}</div>
+    </div>`).join('');
+
+  const catTotals = CATS.map(c => cur.filter(e=>e.cat===c&&e.tipo==='Despesa').reduce((s,e)=>s+Number(e.valor),0));
+  const maxCat = Math.max(...catTotals,1);
+  document.getElementById('cat-bars').innerHTML = CATS.map((c,i)=>`
+    <div class="cat-row">
+      <div class="cat-icon" style="background:${COLORS[i]}22">${ICONS[i]}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span class="cat-name">${c}</span>
+          <span class="cat-val" style="color:${COLORS[i]}">${fmt(catTotals[i])}</span>
+        </div>
+        <div class="bar-wrap"><div class="bar" style="width:${catTotals[i]/maxCat*100}%;background:${COLORS[i]}"></div></div>
+      </div>
+    </div>`).join('');
+
+  // Trend
+  const trendData = Array.from({length:6},(_,i)=>{
+    const d = new Date(); d.setMonth(d.getMonth()-(5-i));
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const total = entries.filter(e=>monthOf(e.data)===key&&e.tipo==='Despesa').reduce((s,e)=>s+Number(e.valor),0);
+    return { label:MONTHS[d.getMonth()], total, key };
+  });
+  const maxT = Math.max(...trendData.map(t=>t.total),1);
+  document.getElementById('trend').innerHTML = trendData.map(m=>{
+    const h = Math.max(4, m.total/maxT*100);
+    const cur2 = m.key===nowMonth();
+    return `<div class="trend-col">
+      <div class="trend-val">${m.total>0?fmt(m.total).replace('R$\u00a0',''):''}</div>
+      <div class="trend-bar" style="height:${h}px;background:${cur2?'var(--gold)':'var(--surface2)'};border:1px solid ${cur2?'var(--gold)44':'var(--border)'}"></div>
+      <div class="trend-label" style="color:${cur2?'var(--gold)':'var(--muted)'}">${m.label}</div>
+    </div>`;
+  }).join('');
+
+  // Recent
+  const recent = entries.slice(0,6);
+  document.getElementById('recent-list').innerHTML = recent.length ? recent.map(e=>{
+    const ci=CATS.indexOf(e.cat), c=COLORS[ci]||'#888', tc=e.tipo==='Receita'?'var(--green)':'var(--red)';
+    const [y,mo,d]=(e.data||'').split('-');
+    return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)22">
+      <div style="width:36px;height:36px;border-radius:10px;background:${c}22;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">${ICONS[ci]||'📦'}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.desc}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${e.author||'—'} · ${d||''}/${mo||''}/${y||''}</div>
+      </div>
+      <div style="font-size:14px;font-weight:800;font-family:var(--mono);color:${tc};flex-shrink:0">${e.tipo==='Receita'?'+':'-'}${fmt(e.valor)}</div>
+    </div>`;
+  }).join('') : '<p class="empty">Nenhum lançamento ainda. Comece adicionando um!</p>';
+}
+
+// ─── ADD ENTRY ────────────────────────────────────────────
+async function addEntry() {
+  const valor = parseFloat(document.getElementById('inp-valor').value);
+  const data  = document.getElementById('inp-data').value;
+  const cat   = document.getElementById('inp-cat').value;
+  const desc  = document.getElementById('inp-desc').value.trim();
+
+  if(!valor||valor<=0) { toast('Informe um valor válido','err'); return; }
+  if(!data)            { toast('Informe a data','err'); return; }
+  if(!desc)            { toast('Informe uma descrição','err'); return; }
+  if(!userName)        { toast('Configure seu nome primeiro','warn'); goTab('config'); return; }
+
+  const btn = document.getElementById('btn-save');
+  btn.disabled = true; btn.textContent = 'Salvando...';
+
+  const entry = { id: Date.now(), valor, data, cat, tipo: tipoSel, desc, author: userName, ts: Date.now() };
+  entries.unshift(entry);
+  saveLocal();
+
+  if(webUrl) {
+    setInfo('save-info','Enviando para o Google Sheets...','var(--gold)');
+    try {
+      await fetch(webUrl, { method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({action:'append',entry}), mode:'no-cors' });
+      setInfo('save-info','Salvo e sincronizado com a planilha ✓','var(--green)');
+    } catch(e) {
+      setInfo('save-info','Salvo localmente. Erro ao sincronizar: '+e.message,'var(--red)');
+    }
+  } else {
+    setInfo('save-info','Salvo localmente. Configure a URL do Apps Script para sincronizar.','var(--muted)');
+  }
+
+  document.getElementById('inp-valor').value = '';
+  document.getElementById('inp-desc').value  = '';
+  btn.disabled = false; btn.textContent = 'Salvar e compartilhar';
+  toast('Lançamento salvo!');
+}
+
+// ─── LIST ─────────────────────────────────────────────────
+function renderList() {
+  const fMes  = document.getElementById('f-mes').value;
+  const fCat  = document.getElementById('f-cat').value;
+  const fTipo = document.getElementById('f-tipo').value;
+
+  const filtered = entries.filter(e => {
+    if(fMes  && (e.data||'').slice(5,7)!==fMes) return false;
+    if(fCat  && e.cat!==fCat) return false;
+    if(fTipo && e.tipo!==fTipo) return false;
+    return true;
+  });
+
+  if(!filtered.length) { document.getElementById('entry-list').innerHTML='<div class="empty">Nenhum lançamento encontrado</div>'; return; }
+
+  document.getElementById('entry-list').innerHTML = `<div class="entry-list">${
+    filtered.map((e,i)=>{
+      const ci=CATS.indexOf(e.cat), c=COLORS[ci]||'#888', tc=e.tipo==='Receita'?'var(--green)':'var(--red)';
+      const [y,mo,d]=(e.data||'').split('-');
+      const canDel = !e.author || e.author===userName;
+      return `<div class="entry-row">
+        <div style="width:36px;height:36px;border-radius:10px;background:${c}22;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">${ICONS[ci]||'📦'}</div>
+        <div class="entry-info">
+          <div class="entry-desc">${e.desc}</div>
+          <div class="entry-meta">
+            <span>${d||''}/${mo||''}/${y||''}</span>
+            ${badgeEl(e.cat)}
+            ${e.author?`<span>por ${e.author}</span>`:''}
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="entry-amount" style="color:${tc}">${e.tipo==='Receita'?'+':'-'}${fmt(e.valor)}</div>
+          ${canDel?`<button class="del-btn" onclick="deleteEntry(${e.id})">remover</button>`:''}
+        </div>
+      </div>`;
+    }).join('')
+  }</div>`;
+}
+
+async function deleteEntry(id) {
+  const e = entries.find(x=>x.id===id);
+  if(!e) return;
+  if(e.author && e.author!==userName) { toast('Só o autor pode remover','warn'); return; }
+  entries = entries.filter(x=>x.id!==id);
+  saveLocal();
+  renderList();
+  if(webUrl) {
+    try { await fetch(webUrl,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'delete',id}),mode:'no-cors'}); } catch(_){}
+  }
+  toast('Lançamento removido','warn');
+}
+
+// ─── BUDGET ───────────────────────────────────────────────
+function renderBudget() {
+  document.getElementById('budget-form').innerHTML = CATS.map((c,i)=>`
+    <div class="bud-row">
+      <span style="font-size:18px">${ICONS[i]}</span>
+      <span class="bud-label">${c}</span>
+      <input class="field bud-input" type="number" id="bud-${i}" placeholder="Sem limite" min="0" step="10" value="${budgets[c]||''}"/>
+    </div>`).join('');
+
+  const cur = entries.filter(e=>monthOf(e.data)===nowMonth()&&e.tipo==='Despesa');
+  document.getElementById('budget-bars').innerHTML = CATS.map((c,i)=>{
+    const gasto = cur.filter(e=>e.cat===c).reduce((s,e)=>s+Number(e.valor),0);
+    const lim   = budgets[c]||0;
+    const pct   = lim>0?Math.min(100,Math.round(gasto/lim*100)):0;
+    const bc    = pct>90?'var(--red)':pct>70?'var(--gold)':COLORS[i];
+    return `<div style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;align-items:center">
+        <div style="display:flex;gap:8px;align-items:center">
+          <span>${ICONS[i]}</span>
+          <span style="font-size:13px;font-weight:700">${c}</span>
+        </div>
+        <span style="font-size:12px;font-weight:800;font-family:var(--mono);color:${bc}">${fmt(gasto)}${lim>0?' / '+fmt(lim)+' ('+pct+'%)':''}</span>
+      </div>
+      ${lim>0?`<div class="bar-wrap"><div class="bar" style="width:${pct}%;background:${bc}"></div></div>`:`<div style="font-size:11px;color:var(--muted)">Sem limite definido</div>`}
+    </div>`;
+  }).join('');
+}
+
+async function saveBudgets() {
+  CATS.forEach((c,i)=>{
+    const v = parseFloat(document.getElementById('bud-'+i)?.value);
+    if(v>0) budgets[c]=v; else delete budgets[c];
+  });
+  LS.set('budgets', budgets);
+  if(webUrl) {
+    try { await fetch(webUrl,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'setBudgets',budgets}),mode:'no-cors'}); } catch(_){}
+  }
+  toast('Orçamento salvo!');
+  renderBudget();
+}
+
+// ─── CONFIG ───────────────────────────────────────────────
+function renderConfig() {
+  document.getElementById('inp-name').value = userName;
+  document.getElementById('inp-url').value  = webUrl;
+  document.getElementById('entry-count').textContent = entries.length+' lançamento(s) no banco local.';
+
+  // Online users from localStorage (simple presence via broadcast)
+  const online = getOnlineUsers();
+  document.getElementById('online-users').innerHTML = online.length ? `
+    <div class="card-title" style="margin-top:12px">Online agora</div>
+    <div style="display:flex;flex-wrap:wrap;gap:0">${
+      online.map(u=>`<div class="user-chip"><div class="user-chip-dot"></div>${avatarEl(u,26)}<span style="font-size:13px;color:var(--text)">${u}</span></div>`).join('')
+    }</div>` : '';
+
+  const ss = document.getElementById('sheets-status');
+  if(webUrl) {
+    ss.innerHTML = '<div class="status ok"><div class="status-dot" style="background:var(--green)"></div>Conectado — sincronização ativa</div>';
+  } else {
+    ss.innerHTML = '<div class="status warn"><div class="status-dot" style="background:var(--gold)"></div>Não configurado — dados salvos apenas localmente</div>';
+  }
+}
+
+function saveName() {
+  const n = document.getElementById('inp-name').value.trim();
+  if(!n) return;
+  userName = n;
+  localStorage.setItem('gm:username', n);
+  pingPresence();
+  updateHeaderUser();
+  toast('Nome salvo! Bem-vindo, '+n+'!');
+}
+
+async function saveUrl() {
+  webUrl = document.getElementById('inp-url').value.trim();
+  localStorage.setItem('gm:weburl', webUrl);
+  renderConfig();
+  toast(webUrl ? 'URL salva! Próximos lançamentos serão sincronizados.' : 'URL removida.');
+}
+
+// ─── GOOGLE SHEETS SYNC ───────────────────────────────────
+async function syncAll() {
+  if(!webUrl) { toast('Configure a URL do Apps Script primeiro','warn'); return; }
+  const btn = document.getElementById('btn-sync-all');
+  btn.disabled = true; btn.textContent = 'Sincronizando...';
+  setInfo('sync-all-info','Enviando '+entries.length+' lançamentos...','var(--gold)');
+  try {
+    await fetch(webUrl, { method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({action:'syncAll',entries}), mode:'no-cors' });
+    setInfo('sync-all-info','Sincronizado! '+entries.length+' lançamento(s) enviado(s).','var(--green)');
+    toast('Sincronização completa!');
+  } catch(e) {
+    setInfo('sync-all-info','Erro: '+e.message,'var(--red)');
+    toast('Erro na sincronização','err');
+  }
+  btn.disabled = false; btn.textContent = 'Sincronizar tudo ↗';
+}
+
+async function loadFromSheets() {
+  if(!webUrl) { toast('Configure a URL do Apps Script primeiro','warn'); return; }
+  setInfo('import-info','Buscando dados...','var(--gold)');
+  try {
+    const res = await fetch(webUrl+'?action=getAll&t='+Date.now());
+    const data = await res.json();
+    if(data.success && data.entries?.length) {
+      entries = data.entries.map((e,i)=>({...e, id:e.id||Date.now()+i}));
+      saveLocal();
+      setInfo('import-info', data.entries.length+' lançamento(s) importado(s).','var(--green)');
+      toast('Importação concluída!');
+      document.getElementById('entry-count').textContent = entries.length+' lançamento(s) no banco local.';
+    } else {
+      setInfo('import-info','Nenhum dado encontrado na planilha.','var(--muted)');
+    }
+  } catch(e) {
+    setInfo('import-info','Erro ao importar. Verifique a URL e as permissões do Apps Script.','var(--red)');
+  }
+}
+
+async function clearAll() {
+  if(!confirm('Apagar TODOS os lançamentos locais?')) return;
+  entries = [];
+  saveLocal();
+  toast('Dados apagados','warn');
+  renderConfig();
+}
+
+// ─── LOCAL STORAGE ────────────────────────────────────────
+function saveLocal() {
+  LS.set('entries', entries);
+}
+
+function loadLocal() {
+  entries  = LS.get('entries')  || [];
+  budgets  = LS.get('budgets')  || {};
+  userName = localStorage.getItem('gm:username') || '';
+  webUrl   = localStorage.getItem('gm:weburl')   || '';
+}
+
+// ─── PRESENCE ─────────────────────────────────────────────
+function pingPresence() {
+  if(!userName) return;
+  const key = 'gm:online:'+userName;
+  localStorage.setItem(key, Date.now().toString());
+  // Notify other tabs via storage event
+  localStorage.setItem('gm:ping', JSON.stringify({user:userName,ts:Date.now()}));
+}
+
+function getOnlineUsers() {
+  const now = Date.now();
+  const users = [];
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.startsWith('gm:online:')) {
+      const ts = Number(localStorage.getItem(k));
+      if(now - ts < 30000) users.push(k.replace('gm:online:',''));
+    }
+  }
+  return users;
+}
+
+function updateHeaderUser() {
+  const av = document.getElementById('user-avatar');
+  if(userName) {
+    const colors = [COLORS[0],COLORS[1],COLORS[2],COLORS[3],COLORS[4]];
+    const color = colors[userName.charCodeAt(0) % colors.length];
+    const initials = userName.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    av.style.display='flex';
+    av.style.background=color+'22';
+    av.style.borderColor=color;
+    av.style.color=color;
+    av.style.fontSize='13px';
+    av.style.fontWeight='800';
+    av.textContent=initials;
+  } else {
+    av.style.display='none';
+  }
+
+  const online = getOnlineUsers();
+  const pill = document.getElementById('online-pill');
+  if(online.length>0) {
+    pill.style.display='flex';
+    document.getElementById('online-count').textContent = online.length+' online';
+  } else {
+    pill.style.display='none';
+  }
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+function init() {
+  loadLocal();
+
+  // Set today's date
+  document.getElementById('inp-data').value = today();
+
+  // Author badge in add form
+  function updateAuthorBadge() {
+    const b = document.getElementById('author-badge');
+    if(!b) return;
+    if(userName) {
+      const colors=[COLORS[0],COLORS[1],COLORS[2],COLORS[3],COLORS[4]];
+      const color=colors[userName.charCodeAt(0)%colors.length];
+      b.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;margin-bottom:4px">
+        ${avatarEl(userName,28)}
+        <span style="font-size:13px;color:var(--muted)">Salvo como <strong style="color:var(--text)">${userName}</strong></span>
+      </div>`;
+    } else {
+      b.innerHTML='';
+    }
+  }
+
+  updateHeaderUser();
+  updateAuthorBadge();
+  renderDashboard();
+
+  // Presence heartbeat
+  if(userName) pingPresence();
+  clearInterval(onlineIv);
+  onlineIv = setInterval(() => { pingPresence(); updateHeaderUser(); }, 15000);
+
+  // Listen to storage changes from other tabs
+  window.addEventListener('storage', (e) => {
+    if(e.key==='gm:entries') {
+      entries = JSON.parse(e.newValue||'[]');
+      const curTab = document.querySelector('.section.active')?.id;
+      if(curTab==='tab-dashboard') renderDashboard();
+      if(curTab==='tab-list') renderList();
+      updateHeaderUser();
+    }
+    if(e.key==='gm:ping') updateHeaderUser();
+  });
+
+  // Sync label
+  document.getElementById('sync-label').textContent = 'banco compartilhado';
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
